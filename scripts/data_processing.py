@@ -33,7 +33,7 @@ df_rice = df_clean[
     & (df_clean["식품명"].isin(["쌀밥", "현미밥", "보리밥"]))
 ].copy()
 
-# 6. Select up to 10 items per other major food categories
+# 6. Select up to 10 items per category with reproducible random sampling
 df_non_rice = df_clean[df_clean["식품대분류명"] != "밥류"].copy()
 df_non_rice["base_name"] = df_non_rice["식품명"].astype(str).str.split("_").str[0].str.strip()
 df_non_rice["is_variant"] = df_non_rice["식품명"].str.contains("_", na=False) | df_non_rice["식품명"].str.contains("간편조리세트", na=False)
@@ -53,12 +53,15 @@ target_categories = [
     ("나물·숙채류", 7),
 ]
 
+RANDOM_SEED = 42
+
 selected_dfs = [df_rice]
 for cat, quota in target_categories:
     pool = non_var[non_var["식품대분류명"] == cat]
     if len(pool) < quota:
         pool = df_non_rice[df_non_rice["식품대분류명"] == cat].drop_duplicates(subset=["식품명"])
-    take = pool.head(quota)
+    n_sample = min(quota, len(pool))
+    take = pool.sample(n=n_sample, random_state=RANDOM_SEED)
     selected_dfs.append(take)
 
 final_df = pd.concat(selected_dfs, ignore_index=True)
@@ -75,8 +78,9 @@ for column in ["에너지(kcal)", "탄수화물(g)", "단백질(g)", "지방(g)"
     assert values.map(lambda v: math.isfinite(v) and v >= 0).all(), column
 assert not final_df["식품명"].str.contains(r"[\t\r\n]", regex=True).any()
 
-# Save CSV
+# Save full source columns in CSV and TSV
 final_df.to_csv(csv_out_path, index=False, encoding="utf-8-sig")
+final_df.to_csv(ROOT / "data/foods_100_cleaned.tsv", sep="\t", index=False, encoding="utf-8-sig")
 
 # Save JSON format
 records = []
