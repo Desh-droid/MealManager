@@ -4,15 +4,13 @@ plugins {
 }
 
 android {
-    namespace = "com.example.mealmanager"
-    compileSdk {
-        version = release(37)
-    }
+    namespace = "com.example.myfirstapp"
+    compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.example.mealmanager"
-        minSdk = 26
-        targetSdk = 37
+        applicationId = "com.example.myfirstapp"
+        minSdk = 28
+        targetSdk = 35
         versionCode = 1
         versionName = "1.0"
 
@@ -22,8 +20,7 @@ android {
     buildTypes {
         release {
             optimization {
-                enable = true
-                packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
+                enable = false
             }
         }
     }
@@ -45,6 +42,14 @@ dependencies {
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
+    implementation(libs.androidx.navigation.compose)
+    implementation(libs.coil.compose)
+
+    // Room
+    implementation(libs.androidx.room.runtime)
+    implementation(libs.androidx.room.ktx)
+    annotationProcessor(libs.androidx.room.compiler)
+
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)

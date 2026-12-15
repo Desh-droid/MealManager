@@ -22,6 +22,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "MealManager"
+rootProject.name = "final_project"
 include(":app")
- 
