@@ -24,6 +24,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
@@ -67,9 +68,19 @@ fun MealListScreen(
     }
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
-                title = { Text("식사 기록 목록", fontWeight = FontWeight.Bold) }
+                title = {
+                    Text(
+                        "식사 기록 목록",
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Bold
+                    )
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.background
+                )
             )
         }
     ) { innerPadding ->
@@ -77,7 +88,7 @@ fun MealListScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .padding(horizontal = 16.dp, vertical = 8.dp)
+                .padding(horizontal = 20.dp, vertical = 8.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -87,14 +98,14 @@ fun MealListScreen(
                     onClick = onNavigateToAddMeal,
                     modifier = Modifier.weight(1f)
                 ) {
-                    Text("➕ 식사 추가")
+                    Text("식사 추가")
                 }
 
                 OutlinedButton(
                     onClick = onNavigateToAnalysis,
                     modifier = Modifier.weight(1f)
                 ) {
-                    Text("📊 식사 분석")
+                    Text("식사 분석")
                 }
             }
 
@@ -109,7 +120,11 @@ fun MealListScreen(
                 ) {
                     Card(
                         modifier = Modifier.fillMaxWidth(),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+                        shape = MaterialTheme.shapes.large,
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.primaryContainer,
+                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                        )
                     ) {
                         Column(
                             modifier = Modifier
@@ -119,12 +134,8 @@ fun MealListScreen(
                             verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
                             Text(
-                                text = "🍽️",
-                                style = MaterialTheme.typography.displayMedium
-                            )
-                            Text(
-                                text = "아직 등록된 식사 기록이 없습니다.\n첫 식사를 추가해보세요!",
-                                style = MaterialTheme.typography.bodyLarge,
+                                text = "아직 식사 기록이 없어요",
+                                style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.SemiBold,
                                 textAlign = TextAlign.Center
                             )
@@ -173,7 +184,7 @@ fun MealListScreen(
                 onClick = onNavigateToDataSource,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text("ℹ️ 데이터 출처 및 100g 표준화 정보 확인")
+                Text("영양 데이터 출처")
             }
         }
     }
@@ -198,17 +209,17 @@ fun DateHeaderCard(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "📅 $date",
+                text = date,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onPrimaryContainer
             )
 
             Text(
-                text = "🔥 총 ${totalCalories} kcal  •  식사 ${mealCount}건",
+                text = "${totalCalories} kcal · ${mealCount}끼",
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.primary
+                color = MaterialTheme.colorScheme.onPrimaryContainer
             )
         }
     }
@@ -234,7 +245,10 @@ fun MealItemCard(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
     ) {
         Row(
             modifier = Modifier
@@ -253,21 +267,16 @@ fun MealItemCard(
                 )
                 Spacer(modifier = Modifier.width(12.dp))
             } else {
-                Box(
-                    modifier = Modifier
-                        .size(84.dp)
-                        .clip(MaterialTheme.shapes.medium),
-                    contentAlignment = Alignment.Center
+                Surface(
+                    modifier = Modifier.size(84.dp),
+                    shape = MaterialTheme.shapes.medium,
+                    color = MaterialTheme.colorScheme.secondaryContainer
                 ) {
-                    Card(
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
                     ) {
-                        Box(
-                            modifier = Modifier.fillMaxSize(),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(text = "🍱", style = MaterialTheme.typography.headlineSmall)
-                        }
+                        Text("사진 없음", style = MaterialTheme.typography.labelMedium)
                     }
                 }
                 Spacer(modifier = Modifier.width(12.dp))
@@ -302,7 +311,12 @@ fun MealItemCard(
                 )
 
                 Text(
-                    text = "🔥 ${nutrition.displayCalories} kcal (탄: ${nutrition.displayCarbs}g, 단: ${nutrition.protein.toInt()}g, 지: ${nutrition.fat.toInt()}g)",
+                    text = "${nutrition.displayCalories} kcal",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.primary
+                )
+                Text(
+                    text = "탄 ${nutrition.displayCarbs}g · 단 ${nutrition.protein.toInt()}g · 지 ${nutrition.fat.toInt()}g",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.secondary
                 )

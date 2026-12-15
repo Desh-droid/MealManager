@@ -52,6 +52,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -78,7 +79,7 @@ data class SelectedMealFoodState(
     val isValidIntake: Boolean
         get() {
             val value = intakeGramsDouble
-            return value != null && value > 0.0
+            return value != null && value.isFinite() && value > 0.0
         }
 
     val validIntakeGrams: Double
@@ -91,6 +92,7 @@ fun MealAddScreen(
     onNavigateBack: () -> Unit
 ) {
     val context = LocalContext.current
+    val focusManager = LocalFocusManager.current
     val calendar = remember { Calendar.getInstance() }
     val coroutineScope = rememberCoroutineScope()
 
@@ -330,6 +332,7 @@ fun MealAddScreen(
                                             selectedFoods.add(SelectedMealFoodState(food = food, intakeGramsStr = "100"))
                                             searchQuery = ""
                                             saveErrorMessage = null
+                                            focusManager.clearFocus()
                                         }
                                     }
                                     .padding(horizontal = 16.dp, vertical = 10.dp),
@@ -353,6 +356,10 @@ fun MealAddScreen(
                         }
                     }
                 }
+            }
+
+            if (searchQuery.isNotBlank() && searchResults.isEmpty()) {
+                Text("검색 결과가 없습니다.", style = MaterialTheme.typography.bodyMedium)
             }
 
             // 5. 추가된 음식 목록 섹션
