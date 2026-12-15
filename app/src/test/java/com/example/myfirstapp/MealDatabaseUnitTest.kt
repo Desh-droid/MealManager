@@ -1,5 +1,6 @@
 package com.example.myfirstapp
 
+import com.example.myfirstapp.data.db.AppDatabase
 import com.example.myfirstapp.data.db.MealEntity
 import com.example.myfirstapp.data.db.MealFoodEntity
 import com.example.myfirstapp.data.db.MealTypeConverter
@@ -12,9 +13,17 @@ import com.example.myfirstapp.domain.usecase.CalculatePeriodNutritionUseCase
 import com.example.myfirstapp.ui.screen.SelectedMealFoodState
 import com.example.myfirstapp.util.NutritionCalculator
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Test
 
 class MealDatabaseUnitTest {
+
+    @Test
+    fun testAppDatabaseImplClassExistsAndGenerated() {
+        val implClass = Class.forName("com.example.myfirstapp.data.db.AppDatabase_Impl")
+        assertNotNull("AppDatabase_Impl 클래스가 Room 컴파일러에 의해 정상 생성되어야 합니다.", implClass)
+        assertEquals(AppDatabase::class.java, implClass.superclass)
+    }
 
     @Test
     fun testMealTypeConverter() {
@@ -167,7 +176,7 @@ class MealDatabaseUnitTest {
             )
         )
 
-        val result = useCase.execute("2026-12-14", meals, foodRepo, todayStr = "2026-12-14")
+        val result = useCase.execute("2026-12-14", meals, foodRepo, windowDays = 30, todayStr = "2026-12-14")
 
         assertEquals("2026-11-15", result.startDate)
         assertEquals("2026-12-14", result.endDate)

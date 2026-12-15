@@ -166,3 +166,11 @@ NutritionCalculator의 로컬 단위 테스트를 작성해줘
 100g, 50g, 200g, 0g, 여러 음식 합산, 빈 목록, 유효하지 않은 입력도 검증해줘.
 각 테스트에서 열량과 영양소의 예상값을 확인하고 실행까지 해줘
 ```
+
+### [Prompt 27]
+```text
+현재 Room DB의 AppDatabase_Impl 클래스가 정상적으로 생성되는지 확인해줘
+Kotlin 프로젝트인데 annotationProcessor를 사용하고 있어.
+필요하면 현재 Gradle 및 Kotlin 버전과 호환되는 KSP로 변경해줘
+Clean Build 후 앱을 실행해서 DB 초기화가 정상적으로 되는지 확인해줘.
+```
